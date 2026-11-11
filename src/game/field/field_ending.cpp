@@ -113,6 +113,7 @@ void Field::Ending_LoadCars(int town) {
             }
             c.car.partFlags = (uint16_t)flags;
             c.parts = Car_SetParts(kTownCarParts);
+            c.parts.fuelUse = 0;   // Car_Init (0x00218E80): no fuel use for a car that isn't a player's
             c.parts.flags = (uint16_t)flags;
             endCars_.push_back(c);
             body = &endCars_.back().body;

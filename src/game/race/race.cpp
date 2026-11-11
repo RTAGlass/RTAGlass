@@ -467,6 +467,9 @@ void Race::Race_Setup(int id) {
         car.physics = &bodies_[i];
         // Car_Init: on the big tires the body starts 0.85 up (+0x74; Car_Update keeps it there).
         if (parts_[i].flags & kPartBigTires) bodies_[i].bodyHeight = kBigTiresLift;
+        // Car_Init (0x00218E80): a car that isn't a player's (flags & 3 clear: the opponents and teammates) burns
+        // no fuel (+0x240 = 0), so only the players' cars run dry on a long race.
+        if (PlayerOf(i) < 0) parts_[i].fuelUse = 0;
         if (PlayerOf(i) >= 0 && g_autoDrive > 0) ai_[i].cap = g_autoDrive;
         Lap& lap = lap_[i];
         lap.zone = lap.laps = lap.time = 0;

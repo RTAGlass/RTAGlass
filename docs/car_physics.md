@@ -57,7 +57,12 @@ D_01780A48 (per player, 0x3448 apart). Other sources: replays (race flags 0x40 /
    - **Brake:** force = brakes[frames held - 1] x 10000 / 32.
    - grip = 0x59 x tires[surface type] / 256 when a rear wheel bears weight (else 0).
    - **Car_Engine** (0x00218EE0): ratio = gears[gear]. Engine force = torque x 128 / ratio below the rev limit
-     (9000 accelerating, 3000 out of fuel; fuel 0x40000, minus fuel use a frame), -256000 / ratio above it (engine
+     (9000 accelerating, 3000 out of fuel; fuel 0x40000, minus fuel use a frame; Car_Init (0x00218E80) sets the
+     fuel use to 0 for every car that isn't a player's, car flags & 3 clear, so opponents, teammates and town cars
+     never run dry. PCSX2 `race_er.p2s`: fuel use 7 on the two players' cars, 0 on the four teammates, and teammates
+     with their fuel poked to 0 kept racing in 4th-5th. Before 2026-11-10 the port gave them the engine's fuel use,
+     and on the Adventure's 10-lap Endurance Run they emptied 5-9 minutes in, then sat in first gear at 3000 rpm
+     (upshifting needs 8201) and crawled round the curves), -256000 / ratio above it (engine
      braking, also off the throttle). The tires couple engine and car: slip = local.z - rpm x ratio / 128, force =
      slip x mass. The brake holds the engine back. The sideways force is -local.x x mass. If the two together exceed
      grip x mass (a friction circle), the car slides: forward force capped at grip x mass, sideways at twice it, and

@@ -122,6 +122,7 @@ void FieldTownCars::Field_TownCarsCreate(int32_t clock) {
         c.car.index = s.index;
         c.car.partFlags = flags;
         c.parts = Car_SetParts(kTownCarParts);
+        c.parts.fuelUse = 0;   // Car_Init (0x00218E80): no fuel use for a car that isn't a player's
         c.parts.flags = flags;
         // Car_Init: the start as the table has it (no drop to the ground), from the town block's corner.
         Car_Place(c.body, s.pos, s.yaw);
