@@ -227,8 +227,8 @@ bool NewGame::Update(const platform::Input& input) {
             you_.wheel = c.wheel;
             you_.billboard = c.billboard;
             you_.name = Save_Current().name;
-            scene_.Start(town_, place_, &you_, c.partFlags);
             scene_.SetClock(clock_);
+            scene_.Start(town_, place_, &you_, c.partFlags);
             step_ = kFactory;
             if (g_ending >= 0) {
                 ending_.Start(field_, town_ == 8);

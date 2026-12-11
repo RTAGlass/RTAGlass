@@ -31,7 +31,8 @@ public:
     static bool Room_Open(int town, int place);
 
     // The scene of `place` in `town`, with `you` as the player's car (slot 0) and the place's driver record as the
-    // person (slot 3). `partFlags` are the player's car's (SaveCar::partFlags).
+    // person (slot 3). `partFlags` are the player's car's (SaveCar::partFlags). SetClock first: a person who is out
+    // at this time (Town_Absent) leaves the room empty.
     void Start(int town, int place, const CarRecord* you, uint16_t partFlags = 0);
     // One frame (BeginFrame to EndFrame). Returns 0 while it runs, else its result for the parent once it's over:
     // kDriveOut (the car drove out: on to the town), kQuit (quit the game for today) or kRace (enter Race()).
@@ -65,7 +66,10 @@ public:
     // The race the talk picked (info+0x20, an AdventureRace), for kRace.
     int Race() const { return message_.Race(); }
     // The time of day the talk's codes test (info+0x14).
-    void SetClock(int32_t clock) { message_.SetClock(clock); }
+    void SetClock(int32_t clock) {
+        clock_ = clock;
+        message_.SetClock(clock);
+    }
 
 private:
     // A car on the room's floor (D_017524B0 + 0x90 n): CarBody's layout from +0x00 to +0x90, and +0x8C its speed,
@@ -114,6 +118,8 @@ private:
     int turn_;       // +0x26: the turntable's angle, 1/256 of a half turn
     int fade_;       // frames since the scene started, for the fade in
     int ending_;     // func_0022C418's frames, or -1
+    int32_t clock_ = 81000;   // info+0x14 (9:00)
+    bool away_ = false;       // +0x1C & 2: nobody in: no person and no talk, the car drives out again
     bool talked_;     // +0x25 != 0: the talk has started (state 0 starts it at age 0x41)
     int parentResult_;   // what the scene tells its parent (the parent's +0x04)
     int goTown_ = 0, goPlace_ = 0;   // kGoTo's place

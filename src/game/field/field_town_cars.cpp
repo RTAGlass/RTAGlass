@@ -71,10 +71,13 @@ bool FieldTownCars::Town_Absent(int town, int index, int32_t clock) {
     case 6:
         if (index == 0x0A) return (uint32_t)(clock - 0x1A5E0) > 0xAFC8;   // 12:00-17:00 only
         if (index == 0x11) return !flag(67);
-        if (index == 0x20) return flag(63);   // Shirley
+        // Shirley, until she's met at home on Papaya Island (flag 63). The original tests 63 alone: she's only home
+        // once she has the autograph (56), so 63 implies it. The port once let her be met there before that, and a
+        // save from then has 63 without 56: she's still here, or the trades up to the magazine would be stuck.
+        if (index == 0x20) return flag(63) && flag(56);
         break;
     case 7:
-        if (index == 0x0A) return flag(56);
+        if (index == 0x0A) return !flag(56);   // Shirley's home: once she has the autograph
         break;
     case 9:
         // My City's own six cars come once their resident has moved in (jtbl_002EC8A0).
@@ -84,9 +87,9 @@ bool FieldTownCars::Town_Absent(int town, int index, int32_t clock) {
         }
         break;
     case 13:
-        if (flag(85)) return index == 0 || index == 5;
-        if (index == 0) return (uint32_t)(clock - 0xAFC9) > 0x1C906;   // the Ruins' person, 5:00-18:00
-        if (index == 5) return (uint32_t)(clock - 0xAFC9) <= 0x1C906;  // Benji, only at night
+        // Benji: home (0) from 5:00 to 18:00 and at the ruins (5) at night; with his pen back (85), always home.
+        if (index == 0) return !flag(85) && (uint32_t)(clock - 0xAFC9) > 0x1C906;
+        if (index == 5) return flag(85) || (uint32_t)(clock - 0xAFC9) <= 0x1C906;
         break;
     }
     return false;

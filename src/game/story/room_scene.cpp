@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "../../audio/sound.h"
+#include "../field/field_town_cars.h"
 #include "../race/race.h"
 #include "../save/save_data.h"
 #include "messages.h"
@@ -191,6 +192,7 @@ void RoomScene::Start(int town, int place, const CarRecord* you, uint16_t partFl
     if (!loaded) loaded = Messages_Load(dataDir_);
     town_ = town;
     place_ = place;
+    away_ = FieldTownCars::Town_Absent(town, place, clock_);   // Room_SetupTask (0x0022C518)
     endingOut_ = -1;
     picture_ = Room_Picture(d_, town, place);
     // Camera_BuildMatrices: the columns of Ry(yaw) Rx(pitch) are the camera's axes.
@@ -521,8 +523,10 @@ void RoomScene::Room_Draw() {
     // The person's headlights are on while info+0x18 is (the message's typing blips set it to 2), and it counts down
     // after each drawing: the lights flash with the talk.
     person_.car.lights = message_.blip ? kLightsHead : 0;
-    RaceCar cars[3] = {you_.car, person_.car, mate_.car};
-    int n = person_.car.record ? 2 : 1;
+    RaceCar cars[3] = {you_.car};
+    int n = 1;
+    // With nobody in, the original puts the person's car out of sight at (-10, 0, 0) (D_0029F350).
+    if (person_.car.record && !away_) cars[n++] = person_.car;
     // The teammate's car (slot 2) is there in states 3-7.
     if (carState_ >= 3 && carState_ <= 7) cars[n++] = mate_.car;
     cars_.Cars_Draw(d_, camera_, light_, cars, n);
@@ -574,7 +578,15 @@ int RoomScene::Update(const platform::Input& input) {
     // At 0x41 frames the person starts talking (once: state +0x25 becomes 1; the age restarts with some car states).
     if (age_ == 0x41 && !talked_) {
         const MessageTable* table = Messages_Table(town_, place_);
-        if (table) message_.Start(*table, town_, place_);
+        if (away_) {
+            // Nobody in: straight out again, and the place isn't marked found.
+            parentResult_ = kDriveOut;
+            request_ = 4;
+            leaveTown_ = town_;
+            leavePlace_ = place_;
+        } else if (table) {
+            message_.Start(*table, town_, place_);
+        }
         talked_ = true;
     }
     Room_StickTurn(input);

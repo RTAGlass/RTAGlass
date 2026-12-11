@@ -420,8 +420,13 @@ Which cars, and how they start:
   - A My City resident (D_002A2B70) who has moved in (+0x670) has left their town.
   - My City's own six cars are out only once their residents have moved in.
   - Fuji City's Guard leaves after 23:00 with flag 22.
-  - Shirley leaves with flag 63.
-  - Benji (Ruins) is out only at night and not after flag 85.
+  - Shirley leaves White Mountain with flag 63, set by the first talk at her home on Papaya Island (7, 10). She's home
+    only once flag 56 is set (she has the autograph). The port also asks for 56 in White Mountain, which brings her
+    back in saves from before it had empty houses (63 without 56).
+  - Benji (Ruins): home (13, 0) from 5:00 to 18:00, at the ruins (13, 5) at night; always home after flag 85.
+  - The same test empties a building (Room_SetupTask, +0x1C bit 1): no person and no talk, the car drives out again at
+    age 0x41, and the place isn't marked found. It matters for Santa Claus (6, 10; in from 12:00 to 17:00), Bigfoot
+    Joe (6, 17; flag 67), Shirley and Benji.
   - A few people are out only at some hours.
 - **Car_Init** (arg town << 10 | (i + 4) << 5 | (i + 1) | 0x800000):
   - It runs in car slot i + 1, with flags 0x80 (AI) and +0x247 = the town.
